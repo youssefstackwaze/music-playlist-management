@@ -24,10 +24,17 @@ public class BatchConfig {
     public FlatFileItemReader<Song> songReader() {
         return new FlatFileItemReaderBuilder<Song>()
                 .name("songReader")
-                .resource(new ClassPathResource("data/songs.csv"))
+                .resource(new ClassPathResource("songs.csv"))
                 .delimited()
                 .names("title", "artist", "album", "genre", "duration")
-                .targetType(Song.class)
+                .fieldSetMapper(fieldSet -> {
+                    Song song = new Song();
+                    song.setTitle(fieldSet.readString("title"));
+                    song.setArtist(fieldSet.readString("artist"));
+                    song.setGenre(fieldSet.readString("genre"));
+                    song.setDuration(fieldSet.readInt("duration"));
+                    return song;
+                })
                 .linesToSkip(1)
                 .build();
     }
